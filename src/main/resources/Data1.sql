@@ -1,0 +1,6 @@
+INSERT INTO product (id, name, description, brand, price, category, quantity, availability, release_date) VALUES
+                                                                                                              (1, 'MacBook Air M4', '13-inch laptop with 16GB unified memory and 512GB SSD', 'Apple', 114900.00, 'Laptops', 12, true, '2026-03-15'),
+                                                                                                              (2, 'Galaxy S26', 'Flagship 5G smartphone with AMOLED display and triple camera', 'Samsung', 79999.00, 'Mobiles', 25, true, '2026-02-10'),
+                                                                                                              (3, 'WH-1000XM6', 'Wireless active noise-cancelling over-ear headphones', 'Sony', 29990.00, 'Audio', 18, true, '2026-01-20'),
+                                                                                                              (4, 'Keychron K2 Pro', 'Wireless mechanical keyboard with hot-swappable tactile switches', 'Keychron', 8999.00, 'Accessories', 0, false, '2025-11-05'),
+                                                                                                              (5, 'UltraSharp 27 4K', '27-inch IPS USB-C hub monitor for coding and design', 'Dell', 42500.00, 'Monitors', 7, true, '2026-04-01');
