@@ -1,6 +1,7 @@
 package com.ecom.app.demo.controller;
 
 import com.ecom.app.demo.model.Product;
+import com.ecom.app.demo.model.User;
 import com.ecom.app.demo.service.ProductService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -19,7 +20,7 @@ import java.util.List;
 public class ProductController {
 
     //just a reference
-    ProductService productService;
+    private final ProductService productService;
 
     //constructor injection
     public ProductController(ProductService productService){
@@ -96,4 +97,11 @@ public class ProductController {
 
         return new ResponseEntity<>(products, HttpStatus.OK);
     }
+
+    @PostMapping("/register")
+    public ResponseEntity<?> registerUser(@RequestBody User user) {
+        User savedUser = productService.registerUser(user);
+        return new ResponseEntity<>(savedUser.getUsername(), HttpStatus.CREATED);
+    }
+
 }

@@ -1,7 +1,10 @@
 package com.ecom.app.demo.service;
 
 import com.ecom.app.demo.model.Product;
+import com.ecom.app.demo.model.User;
 import com.ecom.app.demo.repo.ProductRepo;
+import com.ecom.app.demo.repo.UserRepo;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -12,11 +15,17 @@ import java.util.List;
 public class ProductService {
 
     //just a reference
-    ProductRepo productRepo;
+    private final ProductRepo productRepo;
+    private final UserRepo userRepo;
+    private final PasswordEncoder passwordEncoder;
 
     //constructor injection
-    public ProductService(ProductRepo productRepo){
+    public ProductService(ProductRepo productRepo, UserRepo userRepo,
+                          PasswordEncoder passwordEncoder){
+
         this.productRepo = productRepo;
+        this.userRepo = userRepo;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public List<Product> getAllProduct(){
@@ -57,5 +66,13 @@ public class ProductService {
 
     public List<Product> searchProducts(String keyword) {
         return productRepo.searchProducts(keyword);
+    }
+
+    public User registerUser(User user){
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
+        if (user.getRole() == null || user.getRole().isBlank()) {
+            user.setRole("ROLE_USER");
+        }
+        return userRepo.save(user);
     }
 }
