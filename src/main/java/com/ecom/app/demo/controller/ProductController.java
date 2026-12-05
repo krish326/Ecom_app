@@ -104,4 +104,9 @@ public class ProductController {
         return new ResponseEntity<>(savedUser.getUsername(), HttpStatus.CREATED);
     }
 
+    @PostMapping("/login")
+    public ResponseEntity<String> login(@RequestBody User user) {
+        String token = productService.verify(user);
+        return ResponseEntity.ok(token);
+    }
 }
