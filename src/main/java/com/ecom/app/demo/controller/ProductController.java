@@ -1,17 +1,14 @@
 package com.ecom.app.demo.controller;
 
 import com.ecom.app.demo.model.Product;
-import com.ecom.app.demo.model.User;
 import com.ecom.app.demo.service.ProductService;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.lang.annotation.Repeatable;
 import java.util.List;
 
 @RequestMapping("/api")
@@ -96,17 +93,5 @@ public class ProductController {
         List<Product> products = productService.searchProducts(keyword);
 
         return new ResponseEntity<>(products, HttpStatus.OK);
-    }
-
-    @PostMapping("/register")
-    public ResponseEntity<?> registerUser(@RequestBody User user) {
-        User savedUser = productService.registerUser(user);
-        return new ResponseEntity<>(savedUser.getUsername(), HttpStatus.CREATED);
-    }
-
-    @PostMapping("/login")
-    public ResponseEntity<String> login(@RequestBody User user) {
-        String token = productService.verify(user);
-        return ResponseEntity.ok(token);
     }
 }
