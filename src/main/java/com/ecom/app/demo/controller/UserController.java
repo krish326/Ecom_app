@@ -26,9 +26,9 @@ public class UserController {
    }
 
    @PostMapping("/login")
-    public ResponseEntity<String > login(@RequestBody User user){
+    public ResponseEntity<String> login(@RequestBody User user){
         String login = userService.verify(user);
-        if(Objects.equals(login, "Failure")){
+        if(!Objects.equals(login, "Failure")){
             return new ResponseEntity<>(login, HttpStatus.OK);
         }
         return new ResponseEntity<>(login, HttpStatus.NOT_FOUND);

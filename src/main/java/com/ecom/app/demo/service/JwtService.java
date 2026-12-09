@@ -33,6 +33,7 @@ public class JwtService {
         }
     }
 
+    //returns token as string
     public String generateToken(String username){
         Map<String, Object> claims = new HashMap<>();
         long thirtyMinutesMs = 1000L * 60 * 30;

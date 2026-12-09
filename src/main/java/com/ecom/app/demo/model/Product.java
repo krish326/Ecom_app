@@ -1,5 +1,6 @@
 package com.ecom.app.demo.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -17,6 +18,11 @@ public class Product {
     @Id //primary key
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
+
+    @ManyToOne
+    @JoinColumn(name = "seller_id")
+    @JsonIgnore
+    private User seller;
     private String name;
     private String description;
     private String brand;

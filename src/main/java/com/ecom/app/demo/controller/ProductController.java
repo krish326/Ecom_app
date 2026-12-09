@@ -2,9 +2,12 @@ package com.ecom.app.demo.controller;
 
 import com.ecom.app.demo.model.Product;
 import com.ecom.app.demo.service.ProductService;
+import com.ecom.app.demo.service.UserPrincipal;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -40,10 +43,12 @@ public class ProductController {
     }
 
     @PostMapping("/product")
+    @PreAuthorize("hasAnyRole('SELLER', 'OWNER')")
     public ResponseEntity<?> addProduct(@RequestPart Product product,
-                                                 @RequestPart MultipartFile imageFile){
+                                                 @RequestPart MultipartFile imageFile,
+                                        @AuthenticationPrincipal UserPrincipal userPrincipal){
         try{
-            Product product1 = productService.addProduct(product, imageFile);
+            Product product1 = productService.addProduct(product, imageFile, userPrincipal.getUser());
             return new ResponseEntity<>(product1, HttpStatus.CREATED);
         } catch (Exception e){
             e.printStackTrace(); // Prints the exact reason in IntelliJ's console
@@ -65,9 +70,11 @@ public class ProductController {
 
 
     @PutMapping("/product/{id}")
+    @PreAuthorize("hasAnyRole('SELLER', 'OWNER')")
     public ResponseEntity<?> updateProduct(@PathVariable int id, @RequestPart Product product,
-                                           @RequestPart MultipartFile imageFile) throws IOException {
-        Product product1 = productService.updateProduct(id, product, imageFile);
+                                           @RequestPart MultipartFile imageFile,
+                                           @AuthenticationPrincipal UserPrincipal userPrincipal) throws IOException {
+        Product product1 = productService.updateProduct(id, product, imageFile, userPrincipal.getUser());
 
         if(product1 != null){
             return new ResponseEntity<>(HttpStatus.OK);
@@ -77,11 +84,12 @@ public class ProductController {
     }
 
     @DeleteMapping("/product/{id}")
-    public ResponseEntity<?> deleteById(@PathVariable int id){
+    @PreAuthorize("hasAnyRole('SELLER', 'OWNER')")
+    public ResponseEntity<?> deleteById(@PathVariable int id, @AuthenticationPrincipal UserPrincipal userPrincipal){
         Product product = productService.getProductById(id);
 
         if(product != null){
-            productService.deleteById(id);
+            productService.deleteById(id, userPrincipal.getUser());
             return new ResponseEntity<>("Deleted", HttpStatus.OK);
         } else {
             return new ResponseEntity<>("Product not found! ", HttpStatus.NOT_FOUND);

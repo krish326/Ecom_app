@@ -29,7 +29,9 @@ public class UserService {
     public User registerUser(User user){
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         if(user.getRole() == null || user.getRole().isBlank()){
-            user.setRole("ROLE USER");
+            user.setRole("ROLE_USER");
+        } else if (!user.getRole().startsWith("ROLE_")){
+            user.setRole("ROLE_" + user.getRole().toUpperCase());
         }
         return userRepo.save(user);
     }
