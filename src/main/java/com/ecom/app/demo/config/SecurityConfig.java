@@ -32,6 +32,7 @@ public class SecurityConfig {
         http.authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/register", "/api/login").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/products/**").permitAll()
+
                 .anyRequest().authenticated()
         );
 
