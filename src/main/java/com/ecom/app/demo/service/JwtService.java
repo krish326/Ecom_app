@@ -25,27 +25,40 @@ import java.util.function.Function;
 public class JwtService {
 
     private final String secretKey;
+    private final long lifeTime;
 
     //injecting it from system env
-    public JwtService(@Value("${jwt.secret}") String secretKey){
+    public JwtService(@Value("${jwt.secret}") String secretKey,
+                      @Value("${jwt.token.lifetime}") long lifeTime){
         this.secretKey = secretKey;
+        this.lifeTime = lifeTime;
     }
 
     //returns token as string
     public String generateToken(String username){
         Map<String, Object> claims = new HashMap<>();
-        long thirtyMinutesMs = 1000L * 60 * 30;
 
         return Jwts.builder()
                 .claims()
                 .add(claims)
                 .subject(username)
                 .issuedAt(new Date(System.currentTimeMillis()))
-                .expiration(new Date(System.currentTimeMillis() + thirtyMinutesMs))
+                .expiration(new Date(System.currentTimeMillis() + lifeTime))
                 .and()
                 .signWith(getKey())
                 .compact();
     }
+//
+//    public String generateRefreshToken(String username){
+//        Map<String, Object> claims = new HashMap<>();
+//
+//        return Jwts.builder()
+//                .claims()
+//                .add(claims)
+//                .subject(username)
+//                .issuedAt(new Date(System.currentTimeMillis()))
+//                .expiration(new Date(System.currentTimeMillis() + ))
+//    }
 
     private SecretKey getKey() {
         byte[] keyBytes = Decoders.BASE64.decode(secretKey);
@@ -60,6 +73,8 @@ public class JwtService {
         final String username = extractUsername(token);
         return (username.equals(userDetails.getUsername()) && !isTokenExpired(token));
     }
+
+
 
     private boolean isTokenExpired(String token) {
         return extractExpiration(token).before(new Date());

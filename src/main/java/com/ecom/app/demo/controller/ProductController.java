@@ -1,5 +1,7 @@
 package com.ecom.app.demo.controller;
 
+import com.ecom.app.demo.dto.ProductRequestDto;
+import com.ecom.app.demo.dto.ProductResponseDto;
 import com.ecom.app.demo.model.Product;
 import com.ecom.app.demo.service.ProductService;
 import com.ecom.app.demo.service.UserPrincipal;
@@ -28,13 +30,13 @@ public class ProductController {
     }
 
     @GetMapping({"/product", "/products"})
-    public ResponseEntity<List<Product>> getAllProducts(){
+    public ResponseEntity<List<ProductResponseDto>> getAllProducts(){
         return new ResponseEntity<>(productService.getAllProduct(), HttpStatus.OK);
     }
 
     @GetMapping("/product/{id}")
-    public ResponseEntity<Product> getProduct(@PathVariable int id){
-        Product product = productService.getProductById(id);
+    public ResponseEntity<ProductResponseDto> getProduct(@PathVariable int id){
+        ProductResponseDto product = productService.getProductResponseById(id);
         if(product != null) {
             return new ResponseEntity<>(product, HttpStatus.OK);
         } else {
@@ -44,11 +46,11 @@ public class ProductController {
 
     @PostMapping("/product")
     @PreAuthorize("hasAnyRole('SELLER', 'OWNER')")
-    public ResponseEntity<?> addProduct(@RequestPart Product product,
-                                                 @RequestPart MultipartFile imageFile,
+    public ResponseEntity<?> addProduct(@RequestPart("product") ProductRequestDto product,
+                                                 @RequestPart("imageFile") MultipartFile imageFile,
                                         @AuthenticationPrincipal UserPrincipal userPrincipal){
         try{
-            Product product1 = productService.addProduct(product, imageFile, userPrincipal.getUser());
+            ProductResponseDto product1 = productService.addProduct(product, imageFile, userPrincipal.getUser());
             return new ResponseEntity<>(product1, HttpStatus.CREATED);
         } catch (Exception e){
             e.printStackTrace(); // Prints the exact reason in IntelliJ's console
@@ -71,13 +73,14 @@ public class ProductController {
 
     @PutMapping("/product/{id}")
     @PreAuthorize("hasAnyRole('SELLER', 'OWNER')")
-    public ResponseEntity<?> updateProduct(@PathVariable int id, @RequestPart Product product,
-                                           @RequestPart MultipartFile imageFile,
+    public ResponseEntity<ProductResponseDto> updateProduct(@PathVariable int id,
+                                           @RequestPart("product") ProductRequestDto product,
+                                           @RequestPart("imageFile") MultipartFile imageFile,
                                            @AuthenticationPrincipal UserPrincipal userPrincipal) throws IOException {
-        Product product1 = productService.updateProduct(id, product, imageFile, userPrincipal.getUser());
+        ProductResponseDto product1 = productService.updateProduct(id, product, imageFile, userPrincipal.getUser());
 
         if(product1 != null){
-            return new ResponseEntity<>(HttpStatus.OK);
+            return new ResponseEntity<>(product1, HttpStatus.OK);
         } else {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
@@ -85,7 +88,7 @@ public class ProductController {
 
     @DeleteMapping("/product/{id}")
     @PreAuthorize("hasAnyRole('SELLER', 'OWNER')")
-    public ResponseEntity<?> deleteById(@PathVariable int id, @AuthenticationPrincipal UserPrincipal userPrincipal){
+    public ResponseEntity<String> deleteById(@PathVariable int id, @AuthenticationPrincipal UserPrincipal userPrincipal){
         Product product = productService.getProductById(id);
 
         if(product != null){
@@ -97,8 +100,8 @@ public class ProductController {
     }
 
     @GetMapping("/product/search")
-    public ResponseEntity<List<Product>> searchProducts(String keyword){
-        List<Product> products = productService.searchProducts(keyword);
+    public ResponseEntity<List<ProductResponseDto>> searchProducts(@RequestParam String keyword){
+        List<ProductResponseDto> products = productService.searchProducts(keyword);
 
         return new ResponseEntity<>(products, HttpStatus.OK);
     }

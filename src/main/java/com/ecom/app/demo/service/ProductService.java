@@ -1,5 +1,7 @@
 package com.ecom.app.demo.service;
 
+import com.ecom.app.demo.dto.ProductRequestDto;
+import com.ecom.app.demo.dto.ProductResponseDto;
 import com.ecom.app.demo.model.Product;
 import com.ecom.app.demo.model.User;
 import com.ecom.app.demo.repo.ProductRepo;
@@ -21,40 +23,54 @@ public class ProductService {
         this.productRepo = productRepo;
     }
 
-    public List<Product> getAllProduct(){
-        return productRepo.findAll();
+    public List<ProductResponseDto> getAllProduct(){
+        return productRepo.findAll().stream()
+                .map(ProductResponseDto::fromProduct)
+                .toList();
     }
 
     public Product getProductById(int id) {
         return productRepo.findById(id).orElse(null);
     }
 
-    public Product addProduct(Product product, MultipartFile imageFile, User seller) throws IOException {
-            product.setImageName(imageFile.getOriginalFilename());
-            product.setImageData(imageFile.getBytes());
-            product.setImageType(imageFile.getContentType());
-            product.setSeller(seller);
+    public ProductResponseDto getProductResponseById(int id) {
+        Product product = getProductById(id);
+        return product == null ? null : ProductResponseDto.fromProduct(product);
+    }
 
-        return productRepo.save(product);
+    public ProductResponseDto addProduct(ProductRequestDto request, MultipartFile imageFile, User seller) throws IOException {
+        Product product = request.toProduct();
+        product.setImageName(imageFile.getOriginalFilename());
+        product.setImageData(imageFile.getBytes());
+        product.setImageType(imageFile.getContentType());
+        product.setSeller(seller);
+
+        return ProductResponseDto.fromProduct(productRepo.save(product));
     }
 
 
-    public Product updateProduct(int id, Product product, MultipartFile imageFile, User currentUser) throws IOException {
-        Product product1 = productRepo.findById(id).orElse(null);
+    public ProductResponseDto updateProduct(int id, ProductRequestDto request, MultipartFile imageFile, User currentUser) throws IOException {
+        Product existing = productRepo.findById(id).orElse(null);
+        if (existing == null) {
+            return null;
+        }
 
-        verifyOwnershipOrOwner(product1, currentUser);
+        verifyOwnershipOrOwner(existing, currentUser);
 
-        if(product1 != null){
-            product.setId(id);
-            product.setSeller(product1.getSeller());
+        Product product = request.toProduct();
+        product.setId(existing.getId());
+        product.setSeller(existing.getSeller());
+        if (imageFile != null && !imageFile.isEmpty()) {
             product.setImageData(imageFile.getBytes());
             product.setImageName(imageFile.getOriginalFilename());
             product.setImageType(imageFile.getContentType());
-            productRepo.save(product);
-            return product1;
         } else {
-            return null;
+            product.setImageData(existing.getImageData());
+            product.setImageName(existing.getImageName());
+            product.setImageType(existing.getImageType());
         }
+
+        return ProductResponseDto.fromProduct(productRepo.save(product));
     }
 
     public void deleteById(int id, User currentUser) {
@@ -64,8 +80,10 @@ public class ProductService {
          productRepo.deleteById(id);
     }
 
-    public List<Product> searchProducts(String keyword) {
-        return productRepo.searchProducts(keyword);
+    public List<ProductResponseDto> searchProducts(String keyword) {
+        return productRepo.searchProducts(keyword).stream()
+                .map(ProductResponseDto::fromProduct)
+                .toList();
     }
 
     private void verifyOwnershipOrOwner(Product product, User currentUser) {

@@ -5,6 +5,8 @@ import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.Fetch;
+import org.springframework.data.repository.cdi.Eager;
 
 import java.math.BigDecimal;
 import java.util.Date;
@@ -33,7 +35,8 @@ public class Product {
     private Date releaseDate;
 
     private String imageName;
-    @Lob //large object (for image)
+    //@Lob //large object (for image)
+    @Column(name = "image_data", columnDefinition = "bytea")
     private byte[] imageData;
     private String imageType;
 }

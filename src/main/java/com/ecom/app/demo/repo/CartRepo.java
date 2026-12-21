@@ -15,4 +15,6 @@ public interface CartRepo extends JpaRepository<CartItem, Long> {
     List<CartItem> findByUser(User user);
 
     Optional<CartItem> findByUserAndProduct(User user, Product product);
+
+    User user(User user);
 }
