@@ -1,17 +1,16 @@
 package com.ecom.app.demo.controller;
 
+import com.ecom.app.demo.dto.JwtRequestDto;
+import com.ecom.app.demo.dto.JwtResponseDto;
 import com.ecom.app.demo.dto.UserRequestDto;
 import com.ecom.app.demo.model.User;
 import com.ecom.app.demo.service.UserPrincipal;
 import com.ecom.app.demo.service.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Objects;
 
 @RestController
 @RequestMapping("/api")
@@ -30,20 +29,24 @@ public class UserController {
         return new ResponseEntity<>(createdUser.getUsername(), HttpStatus.CREATED);
    }
 
-   //returning both access and refresh token
+   //returning the access token
    @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody UserRequestDto user){
-        Map<String, String> tokens = userService.verify(user);
-        if(userService.verify(user) == null){
-            return new ResponseEntity<>("Failure", HttpStatus.OK);
+    public ResponseEntity<JwtResponseDto> login(@RequestBody UserRequestDto user){
+        try {
+            JwtResponseDto jwtResponseDto = userService.verify(user);
+            if (jwtResponseDto == null || jwtResponseDto.getAccessToken().isBlank() ||
+                    jwtResponseDto.getRefreshToken().isBlank()) {
+                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+            }
+            return new ResponseEntity<>(jwtResponseDto, HttpStatus.OK);
+        } catch (AuthenticationException e) {
+            return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
         }
-        return new ResponseEntity<>(tokens, HttpStatus.NOT_FOUND);
    }
 
-   //not implemented yet
    @PostMapping("/refresh")
-   public ResponseEntity<String> jwtRefresh(@RequestBody UserRequestDto user){
-        return new ResponseEntity<>(" ", HttpStatus.OK);
+   public ResponseEntity<JwtResponseDto> jwtRefresh(@RequestBody JwtRequestDto token){
+        return new ResponseEntity<>(userService.refresh(token), HttpStatus.OK);
    }
 
    @PostMapping("/logout")
