@@ -31,7 +31,8 @@ public class CartController {
     @PostMapping("/cart/add")
     public ResponseEntity<CartResponseDto> addItemsToCart(@AuthenticationPrincipal UserPrincipal userPrincipal,
                                                    @RequestBody CartRequestDto cartRequestDto) {
-        CartResponseDto savedItem = cartService.addToCart(userPrincipal.getUser(), cartRequestDto.getProductId(), cartRequestDto.getQuantity());
+        CartResponseDto savedItem = cartService.addToCart(userPrincipal.getUser(),
+                cartRequestDto.getProductId(), cartRequestDto.getQuantity());
 
         return new ResponseEntity<>(savedItem, HttpStatus.OK);
     }

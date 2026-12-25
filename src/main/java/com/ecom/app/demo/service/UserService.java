@@ -1,5 +1,6 @@
 package com.ecom.app.demo.service;
 
+import com.ecom.app.demo.dto.UserRequestDto;
 import com.ecom.app.demo.model.RefreshToken;
 import com.ecom.app.demo.model.User;
 import com.ecom.app.demo.repo.RefreshTokenRepo;
@@ -10,6 +11,9 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import java.util.HashMap;
+import java.util.Map;
 
 
 @Service
@@ -31,32 +35,38 @@ public class UserService {
         this.refreshTokenRepo = refreshTokenRepo;
     }
 
-    public User registerUser(User user){
-        user.setPassword(passwordEncoder.encode(user.getPassword()));
-        if(user.getRole() == null || user.getRole().isBlank()){
-            user.setRole("ROLE_USER");
-        } else if (!user.getRole().startsWith("ROLE_")){
-            user.setRole("ROLE_" + user.getRole().toUpperCase());
+    public User registerUser(UserRequestDto user){
+        User currUser = UserRequestDto.mapToUser(user);
+        currUser.setPassword(passwordEncoder.encode(user.getPassword()));
+        if(currUser.getRole() == null || currUser.getRole().isBlank()){
+            currUser.setRole("ROLE_USER");
+        } else if (!currUser.getRole().startsWith("ROLE_")){
+            currUser.setRole("ROLE_" + currUser.getRole().toUpperCase());
         }
-        return userRepo.save(user);
+        return userRepo.save(currUser);
     }
 
-    public String verify(User user){
+    public Map<String, String > verify(UserRequestDto user){
+        Map<String, String> map = new HashMap<>();
+        User currUser = UserRequestDto.mapToUser(user);
         Authentication authentication = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(user.getUsername(), user.getPassword()));
+                new UsernamePasswordAuthenticationToken(currUser.getUsername(), currUser.getPassword()));
 
         if(authentication.isAuthenticated()){
-            return jwtService.generateToken(user.getUsername());
+            System.out.println("authenticated");
+            final String access = jwtService.generateToken(currUser.getUsername());
+            final String refresh = jwtService.generateRefreshToken(currUser.getUsername());
+            map.put(access, refresh);
+            return map;
         }
-        return "Failure";
+        System.out.println("Not authenticated");
+        return null;  //failure
     }
 
-    public void logoutUser(User user) {
-        User currentUser = userRepo.findByUsername(user.getUsername());
+    public void logoutUser(String username) {
+        User currentUser = userRepo.findByUsername(username);
         refreshTokenRepo.deleteByUser(currentUser);
     }
-//
-//    public String sendRefreshToken(User user){
-//        String refreshToken = jwtService.generateToken(user.getUsername())
-//    }
+
+
 }

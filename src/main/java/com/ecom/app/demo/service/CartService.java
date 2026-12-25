@@ -1,6 +1,5 @@
 package com.ecom.app.demo.service;
 
-import com.ecom.app.demo.dto.CartRequestDto;
 import com.ecom.app.demo.dto.CartResponseDto;
 import com.ecom.app.demo.model.CartItem;
 import com.ecom.app.demo.model.Product;
@@ -10,7 +9,6 @@ import com.ecom.app.demo.repo.ProductRepo;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
